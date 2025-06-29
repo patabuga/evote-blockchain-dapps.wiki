@@ -57,7 +57,7 @@ Tugas Akhir ini bertujuan untuk:
 - [**Visi dan Roadmap**](https://github.com/vspatabuga/EVote-Blockchain-dApps/wiki/Visi-dan-Roadmap)  
   *Tujuan jangka pendek dan panjang proyek.*
 
-- [**Catatan Troubleshooting**](https://github.com/vspatabuga/EVote-Blockchain-dApps/wiki/Catatan-Troubleshooting)  
+- [**Catatan Pengembangan dan Troubleshooting**](https://github.com/vspatabuga/EVote-Blockchain-dApps/wiki/Catatan-Troubleshooting)  
   *Log dan solusi untuk masalah yang dihadapi selama pengembangan.*
 
 - [**Panduan Setup Lokal**](https://github.com/vspatabuga/EVote-Blockchain-dApps/wiki/Panduan-Setup-Lokal)  
