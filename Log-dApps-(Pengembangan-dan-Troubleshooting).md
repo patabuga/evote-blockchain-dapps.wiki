@@ -1,4 +1,6 @@
-## 26 Juni 2025: Inisialisasi Proyek, Pemilihan Arsitektur, dan Kegagalan Awal Integrasi Web3Auth
+# 26 Juni 2025 
+
+## 1. Inisialisasi Proyek, Pemilihan Arsitektur, dan Kegagalan Awal Integrasi Web3Auth
 
 **Masalah:**
 
@@ -20,7 +22,9 @@ Langkah ini berhasil mengatasi ERESOLVE pada React, namun memicu serangkaian err
 
 Ini terjadi karena Next.js v14+ tidak lagi menyediakan polyfill untuk modul inti Node.js. Upaya untuk menambahkan ini secara manual melalui next.config.js dan instalasi paket (buffer, process) kembali menimbulkan konflik lain di dalam dependensi webpack. Hari pertama ditutup dengan kesimpulan bahwa pendekatan "tambal sulam" tidak efektif.
 
-## 27 Juni 2025: "Neraka Dependensi" dan Pivot Strategis ke Arsitektur MetaMask-Only
+# 27 Juni 2025
+
+## 1. "Neraka Dependensi" dan Pivot Strategis ke Arsitektur MetaMask-Only
 
 **Masalah:**
 
@@ -44,7 +48,9 @@ Risiko untuk terus terjebak dalam masalah infrastruktur ini dinilai terlalu ting
 
 3. Fokus Baru: Tujuan diubah dari "login tanpa wallet" menjadi "menciptakan pengalaman login yang superior dengan wallet". Skenario "Connect Wallet sebagai Login" dirancang, lengkap dengan alur onboarding yang jelas untuk pengguna baru.
 
-## 28 Juni 2025: Implementasi Arsitektur Final dan Sinkronisasi Deployment
+# 28 Juni 2025
+
+## 1. Implementasi Arsitektur Final dan Sinkronisasi Deployment
 
 **Masalah:**
 
@@ -75,7 +81,9 @@ cp build/contracts/Election.json ../evote-client/src/contracts/.
 
 Setelah mengikuti prosedur ini, error "Smart contract tidak ditemukan" berhasil diatasi. Aplikasi berhasil terhubung, mengidentifikasi peran admin, dan menampilkan dashboard yang sesuai.
 
-## 29 Juni 2024: Kegagalan Build Awal: Konflik Dependensi Next.js dengan Library Backend.
+# 29 Juni 2024
+
+## 1. Kegagalan Build Awal: Konflik Dependensi Next.js dengan Library Backend.
 
 **Masalah:**
 Setelah menambahkan library untuk interaksi database (knex dan pg) ke dalam proyek Next.js, proses development (npm run dev) gagal total. Terminal menunjukkan serangkaian error Module not found yang berbeda-beda, dimulai dari Can't resolve 'process/browser', kemudian berlanjut ke oracledb, dan pg-query-stream.
@@ -212,14 +220,12 @@ RegistrationForm menjadi gerbang utama: Dibuat dua "pintu masuk" yang jelas. Per
 
 DashboardPage dibuat lebih "pintar": Tanggung jawab untuk menginisialisasi kontrak dan memeriksa peran pengguna (admin atau bukan) dipindahkan ke halaman ini, yang hanya berjalan setelah koneksi wallet berhasil. Ini memisahkan tanggung jawab dan menyelesaikan masalah race condition dan tombol yang tidak merespons.
 
-Tanggal: 30 Juni 2024
-Judul Masalah:
-Penyempurnaan AdminPanel: Transisi dari Manajemen Satu Sesi ke Banyak Sesi.
+## 30 Juni 2024: Penyempurnaan AdminPanel: Transisi dari Manajemen Satu Sesi ke Banyak Sesi.
 
-Masalah:
+**Masalah:**
 Fungsionalitas AdminPanel perlu ditingkatkan agar admin dapat melihat semua sesi yang pernah dibuat, mengaktifkan salah satunya, dan menghapus sesi yang tidak perlu, tidak hanya terpaku pada sesi terakhir.
 
-Penyelesaian/Solusi:
+**Penyelesaian/Solusi:**
 Arsitektur AdminPanel dan API dirombak total.
 
 Database diperbarui: Kolom is_active ditambahkan ke tabel sesi_pemilihan melalui migrasi Knex baru.
