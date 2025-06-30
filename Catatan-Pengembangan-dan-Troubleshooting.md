@@ -172,4 +172,59 @@ Fungsionalitas AdminPanel perlu disempurnakan agar bisa digunakan kembali, terma
 
 AdminPanel.js dirombak untuk menyertakan fitur dropdown pemilih sesi. Fungsi pengambilan data diperbarui untuk memuat detail (kandidat, pemilih) berdasarkan sesi yang dipilih. Ditambahkan juga panel "Hasil Akhir Pemilihan" yang hanya akan ditampilkan jika status sesi adalah "Selesai", lengkap dengan ProgressBar untuk visualisasi perolehan suara.
 
+Tanggal: 30 Juni 2024
+Judul Masalah:
+Inkonsistensi Status Database: Skema Tidak Sinkron dengan Aplikasi.
+
+Masalah:
+Setelah berhasil masuk ke AdminPanel, aplikasi mengalami crash saat mencoba memuat data sesi. Log terminal menunjukkan error 500 dari API /api/public/active-session-info dengan pesan dari database: column "is_active" does not exist. Ini terjadi meskipun file migrasi untuk menambahkan kolom tersebut sudah dibuat.
+
+Penyelesaian/Solusi:
+Ditemukan adanya inkonsistensi antara catatan migrasi Knex dengan kondisi database yang sebenarnya. Knex mencatat bahwa migrasi penambahan kolom telah dijalankan, padahal kolom tersebut tidak benar-benar ada di tabel.
+
+Langkah Diagnosis: Menjalankan npx knex migrate:down yang gagal karena mencoba menghapus kolom yang tidak ada, lalu menjalankan npx knex migrate:latest yang juga gagal karena mencoba membuat kolom yang sudah ada. Ini membuktikan adanya inkonsistensi.
+
+Solusi Final (Berhasil): Melakukan perbaikan manual pada catatan migrasi. Pertama, catatan migrasi yang "tersangkut" dihapus dari tabel knex_migrations menggunakan perintah DELETE di psql. Setelah itu, catatan yang benar dimasukkan kembali menggunakan perintah INSERT. Ini menyinkronkan catatan Knex dengan struktur database yang sebenarnya, memungkinkan migrate:latest berjalan dengan status "Already up to date" dan menyelesaikan error API.
+
+Tanggal: 30 Juni 2024
+Judul Masalah:
+Runtime Error: Komponen UI Tidak Terdefinisi.
+
+Masalah:
+Setelah masalah API teratasi, halaman /dashboard kembali mengalami crash dengan error Error: Container is not defined dan kemudian Error: Badge is not defined pada iterasi berikutnya.
+
+Penyelesaian/Solusi:
+Ini adalah reference error yang sederhana. Saat menyempurnakan AdminPanel.js dengan menambahkan komponen dari React Bootstrap seperti <Container> dan <Badge>, baris untuk mengimpor komponen tersebut di bagian atas file terlewatkan. Solusinya adalah dengan menambahkan nama komponen yang hilang ke dalam baris import dari 'react-bootstrap'. Contoh: import { ..., Container, Badge } from 'react-bootstrap';.
+
+Tanggal: 30 Juni 2024
+Judul Masalah:
+Kerancuan Alur Logika: Admin Tidak Bisa Login & Pemilih Lama Terblokir.
+
+Masalah:
+Meskipun semua komponen berjalan, alur aplikasi secara keseluruhan terasa salah. Tombol "Login dengan Wallet" untuk admin tidak merespons, dan pemilih lama yang mencoba registrasi ulang akan terblokir karena datanya sudah ada di database.
+
+Penyelesaian/Solusi:
+Dilakukan desain ulang alur secara menyeluruh pada file-file inti (Web3Provider.js, page.js, RegistrationForm.js).
+
+Web3Provider disederhanakan: Logika "auto-login" dan pemeriksaan peran admin dihapus. Tugasnya kini hanya menghubungkan wallet dan menyediakan state koneksi dasar (account, provider).
+
+RegistrationForm menjadi gerbang utama: Dibuat dua "pintu masuk" yang jelas. Pertama, form untuk pemilih baru dan lama yang memvalidasi NIM/PIC. Kedua, tombol terpisah "Login dengan Wallet" khusus untuk admin.
+
+DashboardPage dibuat lebih "pintar": Tanggung jawab untuk menginisialisasi kontrak dan memeriksa peran pengguna (admin atau bukan) dipindahkan ke halaman ini, yang hanya berjalan setelah koneksi wallet berhasil. Ini memisahkan tanggung jawab dan menyelesaikan masalah race condition dan tombol yang tidak merespons.
+
+Tanggal: 30 Juni 2024
+Judul Masalah:
+Penyempurnaan AdminPanel: Transisi dari Manajemen Satu Sesi ke Banyak Sesi.
+
+Masalah:
+Fungsionalitas AdminPanel perlu ditingkatkan agar admin dapat melihat semua sesi yang pernah dibuat, mengaktifkan salah satunya, dan menghapus sesi yang tidak perlu, tidak hanya terpaku pada sesi terakhir.
+
+Penyelesaian/Solusi:
+Arsitektur AdminPanel dan API dirombak total.
+
+Database diperbarui: Kolom is_active ditambahkan ke tabel sesi_pemilihan melalui migrasi Knex baru.
+
+API baru dibuat: Dibuat endpoint baru seperti GET /api/admin/sessions (untuk mengambil semua sesi), DELETE /api/admin/sessions/[id] (untuk menghapus), dan PUT /api/admin/sessions/[id] (untuk mengaktifkan).
+
+AdminPanel dirombak: Antarmuka pengguna diubah dari yang sebelumnya hanya menampilkan detail satu sesi menjadi menampilkan tabel manajemen yang berisi semua sesi beserta tombol aksinya ("Aktifkan", "Hapus"). Panel detail (kontrol sesi, kandidat, dll.) sekarang hanya muncul untuk sesi yang ditandai sebagai "Aktif" di dalam tabel tersebut.
 
