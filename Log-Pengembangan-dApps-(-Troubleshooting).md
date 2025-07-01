@@ -10,6 +10,157 @@
 
 # 30 Juni 2025
 
+
+(25 Juni 2025, Perbandingan Proposal, Revisi Kerangka Kerja Penelitian, Perbandingan proposal awal dan revisi)
+
+Topik Permasalahan: Proposal penelitian awal untuk dApp E-Voting dianggap terlalu umum, kurang spesifik secara teknis, dan tidak mengatasi masalah inti dalam konteks pemilihan mahasiswa (PEMIRA), yaitu krisis kepercayaan dan hambatan partisipasi.
+
+Analisis Penyebab: Proposal awal tidak memiliki detail teknis yang mendalam. Arsitektur konseptual, proses registrasi manual, privasi pemilih lemah (menautkan NIM ke wallet), tidak ada solusi skalabilitas, dan metodologi pengujian yang dangkal.
+
+Penyelesaian: Melakukan revisi total pada kerangka kerja. Solusi yang diajukan adalah arsitektur multi-lapis modern, penggunaan identitas terdesentralisasi (DID/VC) untuk registrasi anti-Serangan Sybil, implementasi Zero-Knowledge Proofs (zk-SNARKs) untuk anonimitas suara, dan rekomendasi penggunaan Layer-2 (Arbitrum) untuk skalabilitas dan efisiensi biaya. Laporan perbandingan dibuat untuk menyoroti peningkatan ini.
+
+(27 Juni 2025, Analisis Kegagalan Proyek, "Neraka Dependensi" pada Frontend)
+
+Topik Permasalahan: Proyek frontend (evote-frontend) mengalami serangkaian kegagalan build yang terus-menerus dan tidak dapat diselesaikan, seperti error ERESOLVE, react-scripts not found, dan Buffer not defined, meskipun kode komponen secara logika sudah benar.
+
+Analisis Penyebab: Analisis mendalam menyimpulkan masalah utamanya adalah "Neraka Dependensi" (Dependency Hell). Ini disebabkan oleh konflik fundamental antara versi paket-paket utama:
+
+Konflik React: Proyek Next.js baru menginstal React v19, sementara dependensi kunci (@web3auth/modal) secara spesifik membutuhkan React v18.
+
+Konflik Alat Build: Upaya untuk menggunakan create-react-app versi lama demi mendapatkan polyfill Buffer bertabrakan dengan kebutuhan paket lain akan versi TypeScript yang lebih baru.
+
+Lingkungan Tidak Stabil: Konflik ini menyebabkan npm gagal membangun pohon dependensi yang valid, sehingga paket-paket penting tidak terinstal dengan benar.
+
+Penyelesaian: Menghentikan upaya "menambal" dan mengadopsi strategi "membangun ulang di atas fondasi yang stabil". Rencana aksi final dibuat: menghapus total direktori evote-frontend, lalu membuat ulang proyek Next.js dengan mendefinisikan secara manual versi paket yang terbukti kompatibel dalam package.json (React 18.2.0, Next 14.2.5, Web3Auth ^8.6.2) untuk memastikan lingkungan build yang bersih dan stabil.
+
+(30 Juni 2025, Analisis Ketidaksinkronan Pembahasan, Refleksi Proses Kolaborasi)
+
+Topik Permasalahan: Terjadi beberapa kali ketidaksinkronan dalam pembahasan, di mana solusi yang diberikan tidak sesuai dengan kemajuan terakhir yang telah dicapai, menyebabkan kebingungan dan pengerjaan ulang.
+
+Analisis Penyebab:
+
+Kompleksitas Proyek & Efek Domino: Perbaikan di satu area (misalnya, konfigurasi next.config.js) secara tidak terduga menyebabkan masalah di area lain (koneksi database), membuat fokus beralih dan melupakan gambaran besar.
+
+Keterbatasan "Memori" Kontekstual: Setelah melalui banyak iterasi troubleshooting, fokus terkadang "reset" ke solusi yang lebih sederhana dari sesi sebelumnya, melupakan versi final yang lebih kompleks yang telah disetujui.
+
+Asumsi vs. Klarifikasi: Membuat asumsi tentang penyebab masalah tanpa meminta klarifikasi atau hipotesis dari pengguna (yang memiliki konteks pengujian langsung) menyebabkan solusi yang kurang tepat.
+
+Penyelesaian: Menetapkan komitmen untuk proses kolaborasi yang lebih baik:
+
+Selalu merujuk pada versi kode dan alur terakhir yang disetujui sebagai "sumber kebenaran".
+
+Selalu memberikan isi file kode secara utuh untuk menghindari ambiguitas.
+
+Untuk perubahan besar, menjabarkan rencana terlebih dahulu dan meminta persetujuan sebelum memberikan kode.
+
+
+26 Juni 2025
+Topik Permasalahan:
+Inisialisasi Proyek, Pemilihan Arsitektur, dan Kegagalan Awal Integrasi Web3Auth.
+
+Masalah:
+
+Tahap awal difokuskan pada penyiapan infrastruktur di GCP dan pendefinisian arsitektur proyek. Keputusan awal adalah mengadopsi arsitektur modern yang memisahkan tiga komponen: evote-smart-contract (Truffle), evote-server (Node.js/Express untuk otentikasi), dan evote-frontend (Next.js).
+
+Upaya pertama adalah mengimplementasikan skenario paling canggih: login kustom (NIM + PIC) menggunakan Web3Auth untuk menciptakan UX yang ramah bagi pemula.
+
+Kegagalan Kritis Pertama: Saat mencoba menginstal paket @web3auth/modal ke dalam proyek Next.js yang baru dibuat (npx create-next-app@latest), proses npm install langsung gagal dengan error ERESOLVE: Conflicting Peer Dependency.
+
+Analisis Penyebab:
+
+Akar masalahnya adalah konflik versi mayor. create-next-app terbaru menginstal React v19, sementara library @web3auth secara spesifik membutuhkan React v18. npm tidak dapat memenuhi kedua permintaan yang saling bertentangan ini, menyebabkan kebuntuan.
+
+Penyelesaian/Solusi:
+
+Upaya awal adalah men-downgrade React ke v18 secara manual di package.json.
+
+Langkah ini berhasil mengatasi ERESOLVE pada React, namun memicu serangkaian error baru selama proses build, yaitu Buffer is not defined dan process is not defined. Ini terjadi karena Next.js v14+ tidak lagi secara otomatis menyediakan polyfill untuk modul-modul inti Node.js.
+
+Pendekatan "tambal sulam" dengan menambahkan polyfill secara manual melalui next.config.js kembali menimbulkan konflik lain di dalam dependensi webpack. Hari pertama ditutup dengan kesimpulan bahwa pendekatan ini tidak efektif.
+
+27 Juni 2025
+Topik Permasalahan:
+"Neraka Dependensi" (Dependency Hell) dan Pivot Strategis ke Arsitektur MetaMask-Only.
+
+Masalah:
+
+Melanjutkan upaya perbaikan dari hari sebelumnya, berbagai kombinasi paket dan konfigurasi dicoba, termasuk menggunakan react-app-rewired dan bahkan menurunkan versi react-scripts.
+
+Setiap solusi memunculkan error baru yang berbeda, seperti Cannot find module 'ajv/dist/compile/codegen', Attempted import error: 'OpenLoginAdapter' is not exported, dan WalletInitializationError: privateKeyProvider is required.
+
+Ini adalah bukti konklusif bahwa proyek telah memasuki fase "neraka dependensi", di mana pohon dependensi menjadi sangat tidak stabil dan tidak dapat diprediksi.
+
+Analisis Penyebab:
+
+Masalah utamanya bukan pada satu baris kode, melainkan pada ketidakcocokan fundamental di seluruh ekosistem antara toolchain frontend yang sangat modern dengan library Web3Auth yang memiliki dependensi yang lebih tua dan kaku. Setiap upaya perbaikan hanya mengungkap ketidakstabilan di bagian lain.
+
+Penyelesaian/Solusi (Pivot Strategis):
+
+Keputusan Kritis: Mengambil keputusan untuk meninggalkan sepenuhnya implementasi Web3Auth untuk prototipe ini karena risiko dan kompleksitas teknisnya terlalu tinggi untuk lingkup proyek Tugas Akhir.
+
+Arsitektur Baru: Beralih ke arsitektur Pola 1 ("Klasik & Stabil") yang hanya menggunakan MetaMask. Ini secara drastis menyederhanakan tumpukan teknologi dan menghilangkan semua sumber konflik dependensi.
+
+Fokus Baru: Tujuan diubah dari "login tanpa wallet" menjadi "menciptakan pengalaman login yang superior dengan wallet". Skenario "Connect Wallet sebagai Proses Login" dirancang, lengkap dengan alur onboarding yang jelas untuk pengguna baru.
+
+28 Juni 2025
+Topik Permasalahan:
+Implementasi Arsitektur Final dan Sinkronisasi Deployment.
+
+Masalah:
+
+Setelah arsitektur baru diputuskan, implementasi dimulai dengan membangun ulang evote-frontend menggunakan Next.js dan fondasi yang bersih.
+
+Tantangan baru muncul saat pengujian: aplikasi menampilkan pesan Smart contract tidak ditemukan... meskipun MetaMask menunjukkan saldo ETH yang benar.
+
+Masalah kedua yang teridentifikasi adalah akun Ganache yang selalu berubah setiap kali VM restart, yang membuat pengujian menjadi tidak efisien.
+
+Analisis Penyebab:
+
+"Stale Deployment" / "Peta Kedaluwarsa": Error "Smart contract tidak ditemukan" terjadi karena frontend masih menggunakan file Election.json dari sesi deployment Ganache yang lama. Setiap kali Ganache di-restart, ia menciptakan blockchain baru yang kosong, membuat alamat kontrak yang lama menjadi tidak valid.
+
+Akun Tidak Deterministik: Ditemukan bahwa flag --db pada Ganache hanya menyimpan state blockchain, bukan akun. Secara default, Ganache selalu membuat set akun acak yang baru setiap kali dimulai.
+
+Penyelesaian/Solusi (Praktik Terbaik Deployment):
+
+Akun Deterministik: File layanan ganache.service di systemd diperbarui. Path absolut ke ganache (/usr/local/bin/ganache) digunakan pada baris ExecStart= untuk memperbaiki error Failed to locate executable. Flag --mnemonic "candy maple..." ditambahkan ke perintah ExecStart=. Ini memaksa Ganache untuk selalu menghasilkan set 10 akun yang sama persis setiap kali dimulai. Pengguna (developer) cukup mengimpor frasa ini sekali ke MetaMask.
+
+Prosedur Sinkronisasi: Sebuah alur kerja standar ditetapkan. Setiap kali memulai sesi pengembangan baru (atau setelah Ganache restart), developer wajib menjalankan urutan berikut:
+
+truffle migrate --reset di evote-smart-contract.
+
+cp build/contracts/Election.json ../evote-client/src/contracts/.
+
+Restart server frontend (npm run dev) untuk memastikan ia memuat ABI yang baru.
+
+Hasil: Setelah mengikuti prosedur ini, semua error koneksi dan sinkronisasi berhasil diatasi. Aplikasi berhasil terhubung, mengidentifikasi peran admin, dan menampilkan dashboard yang sesuai, menandakan prototipe telah berfungsi penuh.
+
+
+(2 Juli 2025, Masalah Koneksi SSH di VS Code, Permission Denied (publickey))
+
+Topik Permasalahan:
+Pengguna tidak dapat terhubung ke server remote (evote-prototype.us-central1-a.awesome-aspect-464008-h0) menggunakan ekstensi Remote-SSH di Visual Studio Code. Log menunjukkan eror yang jelas: egipatabuga@35.226.150.158: Permission denied (publickey).
+
+Analisis Penyebab:
+Eror ini secara spesifik menunjukkan bahwa server SSH menolak upaya koneksi karena kegagalan otentikasi kunci publik. Server dikonfigurasi untuk hanya menerima koneksi yang diautentikasi dengan pasangan kunci SSH, bukan dengan kata sandi. Kegagalan terjadi karena kunci publik (.pub) yang sesuai dengan kunci privat yang digunakan oleh klien (komputer pengguna) tidak ditemukan di dalam file ~/.ssh/authorized_keys pada akun pengguna egipatabuga di server. Penyebabnya bisa karena kunci belum dibuat, kunci publik belum disalin ke server, atau VS Code tidak dikonfigurasi untuk menggunakan file kunci privat yang benar.
+
+Penyelesaian:
+Solusi dilakukan melalui serangkaian langkah terstruktur menggunakan PowerShell di Windows:
+
+Membuat Kunci SSH: Pengguna diminta untuk memeriksa keberadaan kunci SSH di ~/.ssh/. Jika tidak ada, pengguna dipandu untuk membuat pasangan kunci RSA 4096-bit baru dengan perintah ssh-keygen -t rsa -b 4096.
+
+Menyalin Kunci Publik: Kunci publik yang baru dibuat (id_rsa.pub) kemudian ditampilkan isinya menggunakan Get-Content ~/.ssh/id_rsa.pub dan disalin ke clipboard.
+
+Menambahkan Kunci ke Server: Pengguna harus masuk ke server (melalui konsol GCP atau metode lain) dan menempelkan kunci publik yang telah disalin ke dalam file ~/.ssh/authorized_keys.
+
+Memperbaiki Hak Akses Server: Untuk memastikan keamanan dan fungsi, hak akses pada direktori dan file di server diatur dengan benar menggunakan chmod 700 ~/.ssh dan chmod 600 ~/.ssh/authorized_keys.
+
+Konfigurasi VS Code: Membuat atau mengubah file ~/.ssh/config di komputer lokal untuk menyederhanakan koneksi. Sebuah host alias dibuat yang mendefinisikan HostName (IP server), User (nama pengguna), dan yang terpenting, IdentityFile (path menuju kunci privat id_rsa).
+
+Menghubungkan Kembali: Setelah konfigurasi disimpan, pengguna dapat dengan mudah terhubung dari VS Code dengan memilih alias host yang baru dibuat dari menu "Remote-SSH: Connect to Host...".
+
+
+
+
 Topik 1
 Tanggal Pembahasan: 2025-06-25
 
