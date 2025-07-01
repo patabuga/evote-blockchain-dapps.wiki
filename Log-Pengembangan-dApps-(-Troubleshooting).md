@@ -10,6 +10,88 @@
 
 # 30 Juni 2025
 
+# 1 Juli 2025
+
+Log Pengembangan dan Troubleshooting dApp E-Voting (1 Juli 2025)
+Tanggal Pembahasan: 1 Juli 2025
+
+Topik Permasalahan:
+Kegagalan API active-session-info Akibat Kolom Tidak Ditemukan.
+
+Analisis Penyebab:
+Setelah berhasil memperbaiki error Container is not defined di AdminPanel, muncul error baru dari sisi server. Log menunjukkan GET /api/public/active-session-info 500 dengan pesan dari PostgreSQL: column "is_active" does not exist]. Ini membuktikan bahwa logika aplikasi telah diperbarui untuk mencari sesi aktif, tetapi skema database di server belum diperbarui untuk menyertakan kolom is_active tersebut.
+
+Penyelesaian:
+Masalah ini diselesaikan dengan membuat dan menjalankan file migrasi Knex baru (add_is_active_to_sessions.js) yang secara spesifik menambahkan kolom is_active dengan tipe boolean dan nilai default false ke dalam tabel sesi_pemilihan. Setelah menjalankan npx knex migrate:latest, skema database menjadi sinkron dengan logika API, dan error 500 teratasi.
+
+Tanggal Pembahasan: 1 Juli 2025
+
+Topik Permasalahan:
+Inkonsistensi Status Migrasi Knex.
+
+Masalah:
+Saat mencoba menjalankan migrasi baru (add_is_active_to_sessions.js), Knex melaporkan migration failed with error: ... column "is_active" of relation "sesi_pemilihan" already exists. Namun, saat mencoba migrate:down, ia melaporkan column "is_active" of relation "sesi_pemilihan" does not exist. Ini menunjukkan adanya inkonsistensi antara catatan migrasi Knex dengan kondisi database yang sebenarnya.
+
+Penyelesaian:
+Ini diatasi dengan memperbaiki catatan migrasi secara manual.
+
+Hapus Catatan Gagal: Menjalankan DELETE FROM knex_migrations WHERE name = '..._add_is_active_to_sessions.js'; di psql untuk menghapus catatan yang "tersangkut".
+
+Jalankan Ulang Migrasi: Menjalankan kembali npx knex migrate:latest. Namun, ini kembali memunculkan error "already exists".
+
+Solusi Final (Berhasil): Disimpulkan bahwa kolom memang sudah ada, tetapi catatannya yang hilang. Solusinya adalah dengan menambahkan catatan migrasi secara manual ke dalam tabel knex_migrations menggunakan perintah INSERT INTO knex_migrations (...) VALUES (...). Setelah ini, menjalankan npx knex migrate:latest menghasilkan pesan "Already up to date", menandakan database dan catatan Knex telah sinkron sepenuhnya.
+
+Tanggal Pembahasan: 1 Juli 2025
+
+Topik Permasalahan:
+Kegagalan API create-session Akibat Pelanggaran Not-Null Constraint.
+
+Masalah:
+Saat mencoba membuat sesi baru dari AdminPanel, API /api/admin/sessions gagal dengan error null value in column "id" of relation "sesi_pemilihan" violates not-null constraint.
+
+Analisis Penyebab:
+Masalah ini terjadi setelah kita mengubah skema tabel sesi_pemilihan agar kolom id tidak lagi auto-increment (untuk sinkronisasi dengan smart contract). Namun, kode di dalam API create-session belum diperbarui untuk menyediakan nilai id secara manual saat melakukan INSERT ke database.
+
+Penyelesaian:
+Logika di dalam fungsi POST pada client/src/app/api/admin/sessions/route.js diperbaiki. Alurnya diubah menjadi:
+
+Memanggil fungsi mulaiSesiBaru() di smart contract terlebih dahulu.
+
+Mengambil ID sesi yang baru saja dibuat dari smart contract (totalSesi).
+
+Menggunakan ID on-chain tersebut secara eksplisit saat melakukan INSERT ke database, sehingga menyelesaikan masalah not-null constraint.
+
+Tanggal Pembahasan: 1 Juli 2025
+
+Topik Permasalahan:
+Kegagalan API add-candidate Akibat Nama Kolom Tidak Sesuai.
+
+Masalah:
+Saat mencoba menambahkan kandidat dari AdminPanel, API /api/admin/add-candidate gagal dengan error column "nama" of relation "kandidat" does not exist.
+
+Analisis Penyebab:
+Terjadi ketidakcocokan antara kode API dan skema database. API mencoba memasukkan data ke kolom bernama nama, sementara di dalam skema database yang telah kita buat (berdasarkan Tabel-Database.txt), kolom tersebut seharusnya bernama nama_kandidat.
+
+Penyelesaian:
+Solusinya adalah dengan memperbaiki satu baris di dalam file client/src/app/api/admin/add-candidate/route.js. Perintah db('kandidat').insert(...) diubah agar menggunakan nama kolom yang benar: { ..., nama_kandidat: candidateName }.
+
+Tanggal Pembahasan: 1 Juli 2025
+
+Topik Permasalahan:
+Alur Pengguna Lama Rusak: Terblokir di Halaman Orientasi.
+
+Masalah:
+Pengguna yang sudah pernah mendaftar dan menautkan wallet akan mengalami error 409 (Conflict) saat mencoba menyelesaikan halaman orientasi, karena API link-wallet menolak data duplikat. Ini membuat mereka tidak bisa masuk ke portal voting.
+
+Penyelesaian:
+Alur orientasi dibuat lebih cerdas.
+
+API /api/check-registration dibuat untuk memeriksa apakah seorang NIM sudah terdaftar di sesi aktif.
+
+OnboardingPage.js disempurnakan dengan useEffect untuk memanggil API tersebut.
+
+Jika pengguna terdeteksi sudah terdaftar, UI akan menampilkan status "Registrasi Selesai" dan menonaktifkan tombol registrasi ulang, mencegah terjadinya error 409 dan memungkinkan pengguna untuk langsung menunggu otorisasi admin.
+
 
 (25 Juni 2025, Perbandingan Proposal, Revisi Kerangka Kerja Penelitian, Perbandingan proposal awal dan revisi)
 
